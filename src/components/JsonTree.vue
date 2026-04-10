@@ -366,12 +366,12 @@ function buildTreeNode({ keyLabel, value, path, expanded }) {
     return {
       path,
       keyLabel,
-      symbolMark: '{}',
+      symbolMark: 'abc',
       kind: 'json-string',
-      kindLabel: 'embedded JSON',
+      kindLabel: 'JSON string',
       preview: formatPrimitive(value),
       previewTitle: value,
-      copyValue: parsed,
+      copyValue: value,
       parseable: true,
       expanded: isExpanded,
       children: isExpanded ? buildParsedChildren(path, parsed, expanded) : []
@@ -381,7 +381,7 @@ function buildTreeNode({ keyLabel, value, path, expanded }) {
   return {
     path,
     keyLabel,
-    symbolMark: '',
+    symbolMark: getPrimitiveSymbolMark(value),
     kind: value === null ? 'null' : typeof value,
     kindLabel: getPrimitiveTypeLabel(value),
     preview: formatPrimitive(value),
@@ -394,32 +394,16 @@ function buildTreeNode({ keyLabel, value, path, expanded }) {
 }
 
 function buildParsedChildren(path, value, expanded) {
-  if (Array.isArray(value)) {
-    return value.map((item, index) => buildTreeNode({
-      keyLabel: `[${index}]`,
-      value: item,
-      path: `${path}[${index}]`,
-      expanded
-    }))
-  }
+  return [buildParsedRootNode(path, value, expanded)]
+}
 
-  if (isPlainObject(value)) {
-    return Object.entries(value).map(([key, childValue]) => buildTreeNode({
-      keyLabel: key,
-      value: childValue,
-      path: `${path}.${key}`,
-      expanded
-    }))
-  }
-
-  return [
-    buildTreeNode({
-      keyLabel: 'value',
-      value,
-      path: `${path}.$value`,
-      expanded
-    })
-  ]
+function buildParsedRootNode(parentPath, value, expanded) {
+  return buildTreeNode({
+    keyLabel: 'parsed',
+    value,
+    path: `${parentPath}.$parsed`,
+    expanded
+  })
 }
 
 function parseJsonString(value) {
@@ -474,6 +458,18 @@ function getPrimitiveTypeLabel(value) {
   }
 
   return typeof value
+}
+
+function getPrimitiveSymbolMark(value) {
+  if (typeof value === 'string') {
+    return 'abc'
+  }
+
+  if (typeof value === 'number') {
+    return '123'
+  }
+
+  return ''
 }
 </script>
 
@@ -668,6 +664,8 @@ function getPrimitiveTypeLabel(value) {
 }
 
 .node-btn-expand {
+  min-width: 108px;
+  justify-content: center;
   background: #eef3f8;
   border-color: #d7e1ec;
   color: #66788d;
@@ -705,5 +703,13 @@ function getPrimitiveTypeLabel(value) {
 
 .kind-json-string .node-mark {
   color: rgba(188, 138, 79, 0.12);
+}
+
+.kind-string .node-mark {
+  color: rgba(160, 85, 55, 0.11);
+}
+
+.kind-number .node-mark {
+  color: rgba(66, 98, 184, 0.12);
 }
 </style>
